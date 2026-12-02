@@ -44,6 +44,12 @@ textarea{height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;di
 #modal .mhead{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0}
 #modal .mhead h2{margin:0;font-size:18px}
 #modal .mbody{max-width:640px;margin:0 auto;padding:14px}
+.topic{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px}
+.tinfo{flex:1;min-width:0}
+.tinfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tinfo small{font-size:11px;color:var(--muted)}
+.tbtns{display:flex;gap:4px;flex:0 0 auto}
+.tbtns .btn{padding:6px 8px;font-size:12px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -214,12 +220,15 @@ async function loadList(){
     if(!list.length){ box.innerHTML = '<p class="empty">No topics yet. Press "+ New topic" to add one.</p>'; return; }
     box.innerHTML = list.map(t => `
       <div class="topic" data-id="${escapeHtml(t.id)}">
-        <b>${escapeHtml(t.title)}</b>
-        <small>${t.count} questions · ${escapeHtml(t.id)}</small>
-        <div class="row">
-          <button class="btn ghost small" data-act="copy">Copy link</button>
+        <div class="tinfo">
+          <b>${escapeHtml(t.title)}</b>
+          <small>${t.count} questions · ${escapeHtml(t.id)}</small>
+        </div>
+        <div class="tbtns">
+          <button class="btn ghost small" data-act="open">Open</button>
+          <button class="btn ghost small" data-act="copy">Copy</button>
           <button class="btn ghost small" data-act="edit">Edit</button>
-          <button class="btn danger small" data-act="del">Delete</button>
+          <button class="btn danger small" data-act="del">Del</button>
         </div>
       </div>`).join('');
   }catch(e){
@@ -233,6 +242,7 @@ $('list').addEventListener('click', async (e) => {
   const id = btn.closest('.topic').dataset.id;
   const act = btn.dataset.act;
 
+  if(act === 'open') window.open(`${BASE}/#${id}`, '_blank');
   if(act === 'copy') copyText(`${BASE}/#${id}`, btn);
 
   if(act === 'edit'){
