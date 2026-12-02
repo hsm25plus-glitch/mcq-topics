@@ -2,44 +2,249 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Admin – MCQ Topics</title>
 <style>
-body{font-family:system-ui,-apple-system,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#fff;color:#1a2332}
-h1{color:#1565c0;font-size:20px}
-input,textarea{width:100%;padding:10px;border:1.5px solid #d6e4f5;border-radius:10px;font:inherit;margin:6px 0;box-sizing:border-box}
-textarea{height:280px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
-button{background:#1565c0;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;width:100%;cursor:pointer}
-#msg{margin-top:10px;font-size:14px;word-break:break-all}
+:root{--blue:#1565c0;--blue-dark:#0d47a1;--blue-soft:#e3f2fd;--line:#d6e4f5;--text:#1a2332;--muted:#5b6b7f;--ok:#2e7d32;--ok-bg:#e8f5e9;--bad:#c2185b;--bad-bg:#fce4ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text)}
+header{background:var(--blue);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:18px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:#fff}
+.step{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--blue-dark);margin-bottom:10px}
+.num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{height:200px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr}
+.row{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+.btn:disabled{background:var(--line);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.btn.small{flex:0 0 auto;padding:8px 12px;font-size:13px}
+.status{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none;word-break:break-all}
+.status.show{display:block}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.status.err{background:var(--bad-bg);color:var(--bad)}
+.status.info{background:var(--blue-soft);color:var(--blue-dark)}
+.topic{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.topic b{display:block;font-size:15px}
+.topic small{color:var(--muted)}
+.topic .row{margin-top:10px}
+.empty{color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
-<h1>Add / update a topic</h1>
-<input id="pw" type="password" placeholder="Admin password">
-<input id="tid" placeholder="Topic id, e.g. pre-eclampsia-mgso4 (lowercase, dashes)">
-<input id="ttl" placeholder="Topic title, e.g. Pre-eclampsia">
-<textarea id="json" placeholder='Paste the questions JSON here: [ {"q":"...","o":["A","B","C","D"],"a":0,"e":"...","s":"NICE NG133 1.5.12"} ]'></textarea>
-<button id="save">Save topic</button>
-<div id="msg"></div>
+<header><h1>MCQ Topics – Admin</h1></header>
+<main>
+
+  <div class="card">
+    <div class="step"><span class="num">1</span> Admin password</div>
+    <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password">
+    <label>Remember on this phone?</label>
+    <div class="row">
+      <button class="btn ghost small" id="remember">Remember: off</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">2</span> Topic details</div>
+    <label>Topic id (lowercase, dashes, no spaces)</label>
+    <input id="tid" placeholder="e.g. preeclampsia-mgso4">
+    <label>Topic title</label>
+    <input id="ttl" placeholder="e.g. Pre-eclampsia">
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">3</span> Paste questions (JSON)</div>
+    <textarea id="json" placeholder="Paste the questions here"></textarea>
+    <div class="row">
+      <button class="btn ghost" id="paste">📋 Paste from clipboard</button>
+      <button class="btn ghost" id="clear">Clear</button>
+    </div>
+    <div class="status" id="check"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">4</span> Save</div>
+    <button class="btn" id="save" disabled>Save topic</button>
+    <div class="status" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="step">Existing topics</div>
+    <div id="list"><p class="empty">Loading…</p></div>
+  </div>
+
+</main>
 
 <script>
 const $ = id => document.getElementById(id);
-$('save').addEventListener('click', async () => {
-  const msg = $('msg');
-  msg.textContent = 'Saving...';
-  let questions;
-  try{ questions = JSON.parse($('json').value); }
-  catch(e){ msg.textContent = 'Invalid JSON: ' + e.message; return; }
-  const body = {password: $('pw').value, id: $('tid').value.trim(), title: $('ttl').value.trim(), questions};
+const BASE = location.origin;
+let rememberPw = false;
+
+// ---- password memory (this device only) ----
+try{
+  if(localStorage.getItem('adminpw')){ $('pw').value = localStorage.getItem('adminpw'); rememberPw = true; }
+}catch(e){}
+function syncRemember(){ $('remember').textContent = 'Remember: ' + (rememberPw ? 'on' : 'off'); }
+syncRemember();
+$('remember').onclick = () => {
+  rememberPw = !rememberPw;
+  try{ rememberPw ? localStorage.setItem('adminpw', $('pw').value) : localStorage.removeItem('adminpw'); }catch(e){}
+  syncRemember();
+};
+$('pw').addEventListener('input', () => { if(rememberPw){ try{ localStorage.setItem('adminpw', $('pw').value); }catch(e){} } });
+
+// ---- status helper ----
+function show(el, type, text, html){
+  el.className = 'status show ' + type;
+  if(html) el.innerHTML = html; else el.textContent = text;
+}
+
+// ---- validation ----
+function parseQuestions(){
+  let data;
+  try{ data = JSON.parse($('json').value); }
+  catch(e){ return {error: 'Not valid JSON. Check that you pasted the whole list, from [ to ].'}; }
+  if(!Array.isArray(data) || !data.length) return {error: 'The list is empty. It must start with [ and contain questions.'};
+  for(let i = 0; i < data.length; i++){
+    const x = data[i];
+    if(!x || !x.q || !Array.isArray(x.o) || x.o.length < 2 || typeof x.a !== 'number' || x.a < 0 || x.a >= x.o.length){
+      return {error: `Question ${i+1} is wrong. It needs q (text), o (options list), and a (correct option number starting from 0).`};
+    }
+  }
+  return {data};
+}
+
+function validate(){
+  const r = parseQuestions();
+  if(!$('json').value.trim()){ $('check').className = 'status'; $('save').disabled = true; return null; }
+  if(r.error){ show($('check'), 'err', r.error); $('save').disabled = true; return null; }
+  show($('check'), 'ok', `✓ ${r.data.length} questions ready`);
+  $('save').disabled = false;
+  return r.data;
+}
+$('json').addEventListener('input', validate);
+
+$('paste').onclick = async () => {
   try{
-    const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const t = await navigator.clipboard.readText();
+    if(!t){ show($('check'), 'info', 'Clipboard is empty. Copy the JSON first.'); return; }
+    $('json').value = t;
+    validate();
+  }catch(e){
+    show($('check'), 'info', 'Your phone blocked quick paste. Long-press inside the box and choose Paste.');
+  }
+};
+$('clear').onclick = () => { $('json').value = ''; validate(); };
+
+// ---- save ----
+$('save').onclick = async () => {
+  const questions = validate();
+  if(!questions) return;
+  const id = $('tid').value.trim().toLowerCase();
+  const title = $('ttl').value.trim();
+  const pw = $('pw').value;
+  if(!pw){ show($('msg'), 'err', 'Enter the admin password first (step 1).'); return; }
+  if(!/^[a-z0-9-]{2,60}$/.test(id)){ show($('msg'), 'err', 'Topic id: use lowercase letters, numbers and dashes only (step 2).'); return; }
+  if(!title){ show($('msg'), 'err', 'Write a topic title (step 2).'); return; }
+
+  $('save').disabled = true;
+  show($('msg'), 'info', 'Saving…');
+  try{
+    const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pw, id, title, questions})});
     const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
-    msg.textContent = 'Saved ✓  Student link: ' + location.origin + '/#' + body.id;
+    const link = `${BASE}/#${id}`;
+    show($('msg'), 'ok', '', `✓ Saved.<br><br><b>Student link:</b><br>${link}<br><br><button class="btn small" id="cp">Copy link</button>`);
+    $('cp').onclick = () => copyText(link, $('cp'));
+    loadList();
   }catch(e){
-    msg.textContent = 'Error: ' + e.message;
+    show($('msg'), 'err', 'Not saved: ' + e.message);
+  }finally{
+    $('save').disabled = !validate();
+  }
+};
+
+async function copyText(text, btn){
+  try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
+  catch(e){ btn.textContent = 'Long-press the link to copy'; }
+  setTimeout(() => { btn.textContent = 'Copy link'; }, 1800);
+}
+
+// ---- existing topics ----
+async function loadList(){
+  const box = $('list');
+  try{
+    const r = await fetch('/topics.json', {cache:'no-store'});
+    const list = await r.json();
+    if(!list.length){ box.innerHTML = '<p class="empty">No topics yet.</p>'; return; }
+    box.innerHTML = list.map(t => `
+      <div class="topic" data-id="${t.id}">
+        <b>${escapeHtml(t.title)}</b>
+        <small>${t.count} questions · ${t.id}</small>
+        <div class="row">
+          <button class="btn ghost small" data-act="copy">Copy link</button>
+          <button class="btn ghost small" data-act="load">Edit</button>
+          <button class="btn danger small" data-act="del">Delete</button>
+        </div>
+      </div>`).join('');
+  }catch(e){
+    box.innerHTML = '<p class="empty">Could not load the list.</p>';
+  }
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+$('list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if(!btn) return;
+  const card = btn.closest('.topic');
+  const id = card.dataset.id;
+  const act = btn.dataset.act;
+
+  if(act === 'copy'){
+    copyText(`${BASE}/#${id}`, btn);
+  }
+
+  if(act === 'load'){
+    try{
+      const r = await fetch(`/topics/${encodeURIComponent(id)}.json`, {cache:'no-store'});
+      const d = await r.json();
+      $('tid').value = id;
+      $('ttl').value = d.title || '';
+      $('json').value = JSON.stringify(d.questions, null, 2);
+      validate();
+      show($('msg'), 'info', `Loaded "${d.title}". Edit and press Save to update it.`);
+      window.scrollTo({top:0, behavior:'smooth'});
+    }catch(err){
+      show($('msg'), 'err', 'Could not load this topic.');
+    }
+  }
+
+  if(act === 'del'){
+    if(!confirm(`Delete "${id}"? This cannot be undone.`)) return;
+    const pw = $('pw').value;
+    if(!pw){ show($('msg'), 'err', 'Enter the admin password first (step 1), then delete again.'); return; }
+    btn.disabled = true;
+    try{
+      const r = await fetch('/api/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pw, id})});
+      const j = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      show($('msg'), 'ok', `Deleted "${id}".`);
+      loadList();
+    }catch(err){
+      show($('msg'), 'err', 'Not deleted: ' + err.message);
+      btn.disabled = false;
+    }
   }
 });
+
+validate();
+loadList();
 </script>
 </body>
 </html>
