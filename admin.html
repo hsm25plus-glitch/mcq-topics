@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – MCQ Topics</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#fff;color:#1a2332}
+h1{color:#1565c0;font-size:20px}
+input,textarea{width:100%;padding:10px;border:1.5px solid #d6e4f5;border-radius:10px;font:inherit;margin:6px 0;box-sizing:border-box}
+textarea{height:280px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+button{background:#1565c0;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;width:100%;cursor:pointer}
+#msg{margin-top:10px;font-size:14px;word-break:break-all}
+</style>
+</head>
+<body>
+<h1>Add / update a topic</h1>
+<input id="pw" type="password" placeholder="Admin password">
+<input id="tid" placeholder="Topic id, e.g. pre-eclampsia-mgso4 (lowercase, dashes)">
+<input id="ttl" placeholder="Topic title, e.g. Pre-eclampsia">
+<textarea id="json" placeholder='Paste the questions JSON here: [ {"q":"...","o":["A","B","C","D"],"a":0,"e":"...","s":"NICE NG133 1.5.12"} ]'></textarea>
+<button id="save">Save topic</button>
+<div id="msg"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+$('save').addEventListener('click', async () => {
+  const msg = $('msg');
+  msg.textContent = 'Saving...';
+  let questions;
+  try{ questions = JSON.parse($('json').value); }
+  catch(e){ msg.textContent = 'Invalid JSON: ' + e.message; return; }
+  const body = {password: $('pw').value, id: $('tid').value.trim(), title: $('ttl').value.trim(), questions};
+  try{
+    const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    msg.textContent = 'Saved ✓  Student link: ' + location.origin + '/#' + body.id;
+  }catch(e){
+    msg.textContent = 'Error: ' + e.message;
+  }
+});
+</script>
+</body>
+</html>

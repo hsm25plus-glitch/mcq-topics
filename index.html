@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCQ Quiz</title>
+<style>
+:root{--blue:#1565c0;--blue-dark:#0d47a1;--blue-soft:#e3f2fd;--bg:#fff;--card:#fff;--text:#1a2332;--muted:#5b6b7f;--line:#d6e4f5;--ok:#2e7d32;--ok-bg:#e8f5e9;--bad:#c2185b;--bad-bg:#fce4ec;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100%}
+header{background:var(--blue);color:#fff;padding:14px 16px}
+header h1{font-size:18px;margin:0}
+main{max-width:640px;margin:0 auto;padding:16px}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.progress{height:8px;background:var(--blue-soft);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.progress>div{height:100%;background:var(--blue);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px;box-shadow:0 1px 3px rgba(21,101,192,.08)}
+.qnum{font-size:12px;color:var(--blue);font-weight:600;text-transform:uppercase}
+.qtext{font-size:16px;line-height:1.5;margin:8px 0 14px;font-weight:500}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;font-size:15px;line-height:1.4;cursor:pointer;font-family:inherit}
+.opt .L{flex:0 0 26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--ok-bg);border-color:var(--ok)}
+.opt.correct .L{background:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt.wrong .L{background:var(--bad);color:#fff}
+.expl{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--blue-soft);font-size:14px;line-height:1.55}
+.expl.show{display:block}
+.expl b{color:var(--blue-dark)}
+.src{font-size:12px;color:var(--muted);margin-top:8px}
+.actions{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--blue);border:1.5px solid var(--blue)}
+.name{width:100%;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;margin-bottom:6px}
+.report{white-space:pre-wrap;text-align:left;background:var(--blue-soft);border-radius:10px;padding:12px;font-size:14px;margin:12px 0;font-family:ui-monospace,Menlo,monospace;direction:ltr}
+.score{text-align:center}
+.score .big{font-size:48px;font-weight:700;color:var(--blue)}
+.muted{color:var(--muted)}
+footer{font-size:12px;color:var(--muted);text-align:center;padding:18px 16px 28px}
+</style>
+</head>
+<body>
+<header><h1 id="h">MCQ Quiz</h1></header>
+<main id="app"></main>
+<footer>For study purposes only.</footer>
+
+<script>
+const app = document.getElementById('app');
+const h = document.getElementById('h');
+const L = ['A','B','C','D','E'];
+let Q = [], TID = '', title = '', idx = 0, score = 0, wrongs = [], answered = false, student = '';
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function home(){
+  h.textContent = 'MCQ Quiz';
+  app.innerHTML = '<div class="card"><p class="muted">Open the link you received to start the quiz.</p></div>';
+}
+
+async function topic(id){
+  TID = id;
+  let d = null;
+  try{
+    const r = await fetch('topics/' + encodeURIComponent(id) + '.json', {cache:'no-store'});
+    if(r.ok) d = await r.json();
+  }catch(e){}
+  if(!d || !Array.isArray(d.questions) || !d.questions.length){
+    h.textContent = 'MCQ Quiz';
+    app.innerHTML = '<div class="card"><p class="muted">Topic not found.</p></div>';
+    return;
+  }
+  Q = d.questions; title = d.title || id; h.textContent = title;
+  askName();
+}
+
+function askName(){
+  app.innerHTML = `
+    <div class="card">
+      <div class="qnum">Before you start</div>
+      <div class="qtext">Enter your full name:</div>
+      <input id="sname" class="name" type="text" placeholder="Full name" autocomplete="name">
+      <div class="actions"><button class="btn" id="go" disabled>Start quiz</button></div>
+    </div>`;
+  const inp = document.getElementById('sname'), go = document.getElementById('go');
+  inp.addEventListener('input', () => { go.disabled = inp.value.trim().length < 3; });
+  go.addEventListener('click', () => {
+    const n = inp.value.trim();
+    let used = false;
+    try{ used = !!localStorage.getItem('mcq:' + TID + ':' + n.toLowerCase()); }catch(e){}
+    if(used){ go.textContent = 'This name has already taken this quiz'; go.disabled = true; return; }
+    student = n; idx = 0; score = 0; wrongs = []; render();
+  });
+}
+
+function render(){
+  const it = Q[idx], n = Q.length;
+  answered = false;
+  app.innerHTML = `
+    <div class="meta"><span>Question ${idx+1} of ${n}</span><span>Score: ${score}</span></div>
+    <div class="progress"><div style="width:${idx/n*100}%"></div></div>
+    <div class="card">
+      <div class="qtext">${it.q}</div>
+      <div>${it.o.map((t,i) => `<button class="opt" data-i="${i}"><span class="L">${L[i]}</span><span>${t}</span></button>`).join('')}</div>
+      <div class="expl" id="expl">${it.e || ''}${it.s ? `<div class="src">Source: ${esc(it.s)}</div>` : ''}</div>
+      <div class="actions"><button class="btn" id="next" disabled>${idx+1===n ? 'See results' : 'Next'}</button></div>
+    </div>`;
+  document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => choose(+b.dataset.i)));
+  document.getElementById('next').addEventListener('click', next);
+}
+
+function choose(i){
+  if(answered) return;
+  answered = true;
+  const it = Q[idx];
+  const b = document.querySelectorAll('.opt');
+  b.forEach(x => x.disabled = true);
+  b[it.a].classList.add('correct');
+  if(i === it.a) score++;
+  else { b[i].classList.add('wrong'); wrongs.push(idx+1); }
+  document.getElementById('expl').classList.add('show');
+  document.getElementById('next').disabled = false;
+  document.querySelector('.meta span:last-child').textContent = 'Score: ' + score;
+}
+
+function next(){
+  idx++;
+  if(idx >= Q.length) return finish();
+  render();
+  window.scrollTo({top:0});
+}
+
+function finish(){
+  const pct = Math.round(score / Q.length * 100);
+  try{ localStorage.setItem('mcq:' + TID + ':' + student.toLowerCase(), '1'); }catch(e){}
+  const report = `MCQ Result - ${title}\nName: ${student}\nScore: ${score}/${Q.length} (${pct}%)\nWrong: ${wrongs.length ? wrongs.join(', ') : 'none'}`;
+  app.innerHTML = `
+    <div class="card score">
+      <div class="qnum">Your result</div>
+      <div class="big">${score} / ${Q.length}</div>
+      <div class="qtext">${pct}% · ${esc(student)}</div>
+      <pre class="report" id="report"></pre>
+      <div class="actions">
+        <button class="btn ghost" id="copy">Copy result</button>
+        <button class="btn" id="share">Share</button>
+      </div>
+    </div>`;
+  document.getElementById('report').textContent = report;
+  const c = document.getElementById('copy');
+  c.addEventListener('click', async () => {
+    try{ await navigator.clipboard.writeText(report); c.textContent = 'Copied ✓'; }
+    catch(e){
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('report'));
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      c.textContent = 'Press and hold to copy';
+    }
+  });
+  const s = document.getElementById('share');
+  if(!navigator.share) s.style.display = 'none';
+  s.addEventListener('click', () => { navigator.share({text: report}).catch(() => {}); });
+}
+
+function route(){
+  const id = decodeURIComponent(location.hash.slice(1));
+  id ? topic(id) : home();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
