@@ -8,87 +8,97 @@
 :root{--blue:#1565c0;--blue-dark:#0d47a1;--blue-soft:#e3f2fd;--line:#d6e4f5;--text:#1a2332;--muted:#5b6b7f;--ok:#2e7d32;--ok-bg:#e8f5e9;--bad:#c2185b;--bad-bg:#fce4ec}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text)}
-header{background:var(--blue);color:#fff;padding:14px 16px}
+header{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 header h1{margin:0;font-size:18px}
 main{max-width:640px;margin:0 auto;padding:14px}
-.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:#fff}
-.step{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--blue-dark);margin-bottom:10px}
-.num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#fff}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--text)}
 input:focus,textarea:focus{outline:none;border-color:var(--blue)}
-textarea{height:200px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr}
-.row{display:flex;gap:8px;margin-top:8px}
-.btn{flex:1;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
+input[readonly]{background:#f3f7fc;color:var(--muted)}
+textarea{height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn{flex:1;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
 .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
 .btn.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
-.btn:disabled{background:var(--line);color:var(--muted);border-color:var(--line);cursor:not-allowed}
 .btn.small{flex:0 0 auto;padding:8px 12px;font-size:13px}
+.btn.light{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);flex:0 0 auto;padding:8px 12px;font-size:13px}
+.btn:disabled{background:var(--line);color:var(--muted);border-color:var(--line);cursor:not-allowed}
 .status{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none;word-break:break-all}
 .status.show{display:block}
 .status.ok{background:var(--ok-bg);color:var(--ok)}
 .status.err{background:var(--bad-bg);color:var(--bad)}
 .status.info{background:var(--blue-soft);color:var(--blue-dark)}
-.topic{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.topic{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .topic b{display:block;font-size:15px}
 .topic small{color:var(--muted)}
 .topic .row{margin-top:10px}
-.empty{color:var(--muted);font-size:14px}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:20px 0}
+.pw-row{display:flex;gap:8px;align-items:center}
+.pw-row input{flex:1}
+.pw-row .btn{flex:0 0 auto;padding:10px 12px;font-size:13px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+/* full-screen modal: nothing of the page behind it */
+#modal{position:fixed;inset:0;background:#fff;z-index:50;display:none;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
+#modal.open{display:block}
+#modal .mhead{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0}
+#modal .mhead h2{margin:0;font-size:18px}
+#modal .mbody{max-width:640px;margin:0 auto;padding:14px}
 </style>
 </head>
 <body>
-<header><h1>MCQ Topics – Admin</h1></header>
-<main>
 
+<header>
+  <h1>MCQ Topics</h1>
+  <button class="btn light" id="openNew">+ New topic</button>
+</header>
+
+<main>
   <div class="card">
-    <div class="step"><span class="num">1</span> Admin password</div>
-    <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password">
-    <label>Remember on this phone?</label>
-    <div class="row">
-      <button class="btn ghost small" id="remember">Remember: off</button>
+    <label>Admin password</label>
+    <div class="pw-row">
+      <input id="pw" type="password" placeholder="Enter once" autocomplete="current-password">
+      <button class="btn ghost" id="remember">Remember: off</button>
     </div>
+    <div class="hint">Needed to save or delete. "Remember" keeps it on this phone only.</div>
   </div>
 
-  <div class="card">
-    <div class="step"><span class="num">2</span> Topic details</div>
+  <div id="list"><p class="empty">Loading…</p></div>
+</main>
+
+<!-- New / Edit topic window -->
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="mhead">
+    <h2 id="mtitle">New topic</h2>
+    <button class="btn light" id="close">✕ Close</button>
+  </div>
+  <div class="mbody">
     <label>Topic id (lowercase, dashes, no spaces)</label>
     <input id="tid" placeholder="e.g. preeclampsia-mgso4">
     <label>Topic title</label>
     <input id="ttl" placeholder="e.g. Pre-eclampsia">
-  </div>
-
-  <div class="card">
-    <div class="step"><span class="num">3</span> Paste questions (JSON)</div>
+    <label>Questions (JSON)</label>
     <textarea id="json" placeholder="Paste the questions here"></textarea>
     <div class="row">
       <button class="btn ghost" id="paste">📋 Paste from clipboard</button>
       <button class="btn ghost" id="clear">Clear</button>
     </div>
     <div class="status" id="check"></div>
-  </div>
-
-  <div class="card">
-    <div class="step"><span class="num">4</span> Save</div>
-    <button class="btn" id="save" disabled>Save topic</button>
+    <div class="row">
+      <button class="btn" id="save" disabled>Save topic</button>
+    </div>
     <div class="status" id="msg"></div>
   </div>
-
-  <div class="card">
-    <div class="step">Existing topics</div>
-    <div id="list"><p class="empty">Loading…</p></div>
-  </div>
-
-</main>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
 const BASE = location.origin;
 let rememberPw = false;
+let editing = false;
 
-// ---- password memory (this device only) ----
-try{
-  if(localStorage.getItem('adminpw')){ $('pw').value = localStorage.getItem('adminpw'); rememberPw = true; }
-}catch(e){}
+// ---- password memory (this phone only) ----
+try{ if(localStorage.getItem('adminpw')){ $('pw').value = localStorage.getItem('adminpw'); rememberPw = true; } }catch(e){}
 function syncRemember(){ $('remember').textContent = 'Remember: ' + (rememberPw ? 'on' : 'off'); }
 syncRemember();
 $('remember').onclick = () => {
@@ -98,11 +108,38 @@ $('remember').onclick = () => {
 };
 $('pw').addEventListener('input', () => { if(rememberPw){ try{ localStorage.setItem('adminpw', $('pw').value); }catch(e){} } });
 
-// ---- status helper ----
+// ---- helpers ----
 function show(el, type, text, html){
   el.className = 'status show ' + type;
   if(html) el.innerHTML = html; else el.textContent = text;
 }
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+async function copyText(text, btn){
+  try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
+  catch(e){ btn.textContent = 'Long-press to copy'; }
+  setTimeout(() => { btn.textContent = 'Copy link'; }, 1800);
+}
+
+// ---- modal open / close ----
+function openModal(prefill){
+  editing = !!prefill;
+  $('mtitle').textContent = editing ? 'Edit topic' : 'New topic';
+  $('tid').value = prefill ? prefill.id : '';
+  $('tid').readOnly = editing;
+  $('ttl').value = prefill ? (prefill.title || '') : '';
+  $('json').value = prefill ? JSON.stringify(prefill.questions, null, 2) : '';
+  $('msg').className = 'status';
+  $('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  validate();
+  if(!editing) $('tid').focus();
+}
+function closeModal(){
+  $('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+$('openNew').onclick = () => openModal(null);
+$('close').onclick = () => { closeModal(); loadList(); };
 
 // ---- validation ----
 function parseQuestions(){
@@ -113,15 +150,14 @@ function parseQuestions(){
   for(let i = 0; i < data.length; i++){
     const x = data[i];
     if(!x || !x.q || !Array.isArray(x.o) || x.o.length < 2 || typeof x.a !== 'number' || x.a < 0 || x.a >= x.o.length){
-      return {error: `Question ${i+1} is wrong. It needs q (text), o (options list), and a (correct option number starting from 0).`};
+      return {error: `Question ${i+1} is wrong. It needs q (text), o (options list), and a (correct option number, starting from 0).`};
     }
   }
   return {data};
 }
-
 function validate(){
-  const r = parseQuestions();
   if(!$('json').value.trim()){ $('check').className = 'status'; $('save').disabled = true; return null; }
+  const r = parseQuestions();
   if(r.error){ show($('check'), 'err', r.error); $('save').disabled = true; return null; }
   show($('check'), 'ok', `✓ ${r.data.length} questions ready`);
   $('save').disabled = false;
@@ -148,9 +184,9 @@ $('save').onclick = async () => {
   const id = $('tid').value.trim().toLowerCase();
   const title = $('ttl').value.trim();
   const pw = $('pw').value;
-  if(!pw){ show($('msg'), 'err', 'Enter the admin password first (step 1).'); return; }
-  if(!/^[a-z0-9-]{2,60}$/.test(id)){ show($('msg'), 'err', 'Topic id: use lowercase letters, numbers and dashes only (step 2).'); return; }
-  if(!title){ show($('msg'), 'err', 'Write a topic title (step 2).'); return; }
+  if(!pw){ show($('msg'), 'err', 'Enter the admin password on the main screen first.'); return; }
+  if(!/^[a-z0-9-]{2,60}$/.test(id)){ show($('msg'), 'err', 'Topic id: use lowercase letters, numbers and dashes only.'); return; }
+  if(!title){ show($('msg'), 'err', 'Write a topic title.'); return; }
 
   $('save').disabled = true;
   show($('msg'), 'info', 'Saving…');
@@ -159,9 +195,9 @@ $('save').onclick = async () => {
     const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     const link = `${BASE}/#${id}`;
-    show($('msg'), 'ok', '', `✓ Saved.<br><br><b>Student link:</b><br>${link}<br><br><button class="btn small" id="cp">Copy link</button>`);
+    show($('msg'), 'ok', '', `✓ Saved.<br><br><b>Student link:</b><br>${link}<br><br><button class="btn small" id="cp">Copy link</button> <button class="btn ghost small" id="done">Done</button>`);
     $('cp').onclick = () => copyText(link, $('cp'));
-    loadList();
+    $('done').onclick = () => { closeModal(); loadList(); };
   }catch(e){
     show($('msg'), 'err', 'Not saved: ' + e.message);
   }finally{
@@ -169,26 +205,20 @@ $('save').onclick = async () => {
   }
 };
 
-async function copyText(text, btn){
-  try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
-  catch(e){ btn.textContent = 'Long-press the link to copy'; }
-  setTimeout(() => { btn.textContent = 'Copy link'; }, 1800);
-}
-
-// ---- existing topics ----
+// ---- topic list ----
 async function loadList(){
   const box = $('list');
   try{
     const r = await fetch('/topics.json', {cache:'no-store'});
     const list = await r.json();
-    if(!list.length){ box.innerHTML = '<p class="empty">No topics yet.</p>'; return; }
+    if(!list.length){ box.innerHTML = '<p class="empty">No topics yet. Press "+ New topic" to add one.</p>'; return; }
     box.innerHTML = list.map(t => `
-      <div class="topic" data-id="${t.id}">
+      <div class="topic" data-id="${escapeHtml(t.id)}">
         <b>${escapeHtml(t.title)}</b>
-        <small>${t.count} questions · ${t.id}</small>
+        <small>${t.count} questions · ${escapeHtml(t.id)}</small>
         <div class="row">
           <button class="btn ghost small" data-act="copy">Copy link</button>
-          <button class="btn ghost small" data-act="load">Edit</button>
+          <button class="btn ghost small" data-act="edit">Edit</button>
           <button class="btn danger small" data-act="del">Delete</button>
         </div>
       </div>`).join('');
@@ -197,53 +227,41 @@ async function loadList(){
   }
 }
 
-function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-
 $('list').addEventListener('click', async (e) => {
   const btn = e.target.closest('button[data-act]');
   if(!btn) return;
-  const card = btn.closest('.topic');
-  const id = card.dataset.id;
+  const id = btn.closest('.topic').dataset.id;
   const act = btn.dataset.act;
 
-  if(act === 'copy'){
-    copyText(`${BASE}/#${id}`, btn);
-  }
+  if(act === 'copy') copyText(`${BASE}/#${id}`, btn);
 
-  if(act === 'load'){
+  if(act === 'edit'){
     try{
       const r = await fetch(`/topics/${encodeURIComponent(id)}.json`, {cache:'no-store'});
       const d = await r.json();
-      $('tid').value = id;
-      $('ttl').value = d.title || '';
-      $('json').value = JSON.stringify(d.questions, null, 2);
-      validate();
-      show($('msg'), 'info', `Loaded "${d.title}". Edit and press Save to update it.`);
-      window.scrollTo({top:0, behavior:'smooth'});
+      openModal({id, title: d.title, questions: d.questions});
     }catch(err){
-      show($('msg'), 'err', 'Could not load this topic.');
+      alert('Could not load this topic.');
     }
   }
 
   if(act === 'del'){
     if(!confirm(`Delete "${id}"? This cannot be undone.`)) return;
     const pw = $('pw').value;
-    if(!pw){ show($('msg'), 'err', 'Enter the admin password first (step 1), then delete again.'); return; }
+    if(!pw){ alert('Enter the admin password at the top first, then delete again.'); return; }
     btn.disabled = true;
     try{
       const r = await fetch('/api/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pw, id})});
       const j = await r.json().catch(() => ({}));
       if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
-      show($('msg'), 'ok', `Deleted "${id}".`);
       loadList();
     }catch(err){
-      show($('msg'), 'err', 'Not deleted: ' + err.message);
+      alert('Not deleted: ' + err.message);
       btn.disabled = false;
     }
   }
 });
 
-validate();
 loadList();
 </script>
 </body>
