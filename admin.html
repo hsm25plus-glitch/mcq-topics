@@ -46,13 +46,19 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
 </head>
 <body>
 
-<header><h1>MCQ Topics</h1></header>
+<header><h1>Dr Ola Obs and Gyn Guidelines Course</h1></header>
 
 <main>
   <div class="status" id="global"></div>
 
+  <section class="card">
+    <label>Admin</label>
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="hint">Needed to save or delete.</div>
+  </section>
+
   <section class="card" id="form">
-    <div class="formhead" id="ftitle">New topic</div>
+    <div class="formhead" id="ftitle" hidden></div>
     <label>Title</label>
     <input id="ttl" placeholder="e.g. Pre-eclampsia">
     <label>Questions (JSON)</label>
@@ -65,17 +71,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <div class="seg" id="cancelRow" style="margin-top:12px" hidden><button class="btn ghost" id="cancel">Cancel edit</button></div>
   </section>
 
-  <section class="card">
-    <label>Admin password</label>
-    <input id="pw" type="password" placeholder="Enter password" autocomplete="current-password">
-    <div class="hint">Needed to save or delete.</div>
-  </section>
-
   <div id="list"><p class="empty">Loading…</p></div>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
+// password: entered once, kept on this phone automatically
+try{ const saved = localStorage.getItem('adminpw'); if(saved) $('pw').value = saved; }catch(e){}
+$('pw').addEventListener('input', () => { try{ localStorage.setItem('adminpw', $('pw').value); }catch(e){} });
 const BASE = location.origin;
 let editingId = null;
 let knownIds = new Set();
@@ -100,6 +103,7 @@ async function copyText(text, btn){
 function openForm(prefill){
   editingId = prefill.id;
   $('ftitle').textContent = 'Editing: ' + prefill.id;
+  $('ftitle').hidden = false;
   $('ttl').value = prefill.title || '';
   $('json').value = JSON.stringify(prefill.questions, null, 2);
   $('cancelRow').hidden = false;
@@ -109,7 +113,7 @@ function openForm(prefill){
 }
 function closeForm(){
   editingId = null;
-  $('ftitle').textContent = 'New topic';
+  $('ftitle').hidden = true;
   $('ttl').value = '';
   $('json').value = '';
   $('cancelRow').hidden = true;
@@ -186,7 +190,7 @@ async function loadList(){
     const r = await fetch('/topics.json', {cache:'no-store'});
     const list = await r.json();
     knownIds = new Set(list.map(t => t.id));
-    if(!list.length){ box.innerHTML = '<p class="empty">No topics yet. Press "+ New topic" to add one.</p>'; return; }
+    if(!list.length){ box.innerHTML = '<p class="empty">No topics yet. Fill in the form above to add one.</p>'; return; }
     box.innerHTML = list.map(t => `
       <div class="topic" data-id="${escapeHtml(t.id)}">
         <b>${escapeHtml(t.title)}</b>
