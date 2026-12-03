@@ -16,7 +16,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--text)}
 input:focus,textarea:focus{outline:none;border-color:var(--blue)}
 input[readonly]{background:#f3f7fc;color:var(--muted)}
-textarea{height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr}
+textarea{height:65vh;min-height:360px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr}
 .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .btn{flex:1;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
 .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
@@ -50,6 +50,9 @@ textarea{height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;di
 .tinfo small{font-size:11px;color:var(--muted)}
 .tbtns{display:flex;gap:4px;flex:0 0 auto}
 .tbtns .btn{padding:6px 8px;font-size:12px;border-radius:8px}
+.jsonrow{display:flex;gap:8px;align-items:stretch}
+.jsonrow textarea{flex:1;height:52px;min-height:0;resize:none;padding:10px}
+.jsonrow .btn{flex:0 0 auto;padding:0 18px}
 </style>
 </head>
 <body>
@@ -64,9 +67,8 @@ textarea{height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;di
     <label>Admin password</label>
     <div class="pw-row">
       <input id="pw" type="password" placeholder="Enter once" autocomplete="current-password">
-      <button class="btn ghost" id="remember">Remember: off</button>
     </div>
-    <div class="hint">Needed to save or delete. "Remember" keeps it on this phone only.</div>
+    <div class="hint">Needed to save or delete.</div>
   </div>
 
   <div id="list"><p class="empty">Loading…</p></div>
@@ -84,15 +86,11 @@ textarea{height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;di
     <label>Topic title</label>
     <input id="ttl" placeholder="e.g. Pre-eclampsia">
     <label>Questions (JSON)</label>
-    <textarea id="json" placeholder="Paste the questions here"></textarea>
-    <div class="row">
-      <button class="btn ghost" id="paste">📋 Paste from clipboard</button>
-      <button class="btn ghost" id="clear">Clear</button>
+    <div class="jsonrow">
+      <textarea id="json" placeholder="Paste here"></textarea>
+      <button class="btn" id="save" disabled>Save</button>
     </div>
     <div class="status" id="check"></div>
-    <div class="row">
-      <button class="btn" id="save" disabled>Save topic</button>
-    </div>
     <div class="status" id="msg"></div>
   </div>
 </div>
@@ -100,19 +98,7 @@ textarea{height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;di
 <script>
 const $ = id => document.getElementById(id);
 const BASE = location.origin;
-let rememberPw = false;
 let editing = false;
-
-// ---- password memory (this phone only) ----
-try{ if(localStorage.getItem('adminpw')){ $('pw').value = localStorage.getItem('adminpw'); rememberPw = true; } }catch(e){}
-function syncRemember(){ $('remember').textContent = 'Remember: ' + (rememberPw ? 'on' : 'off'); }
-syncRemember();
-$('remember').onclick = () => {
-  rememberPw = !rememberPw;
-  try{ rememberPw ? localStorage.setItem('adminpw', $('pw').value) : localStorage.removeItem('adminpw'); }catch(e){}
-  syncRemember();
-};
-$('pw').addEventListener('input', () => { if(rememberPw){ try{ localStorage.setItem('adminpw', $('pw').value); }catch(e){} } });
 
 // ---- helpers ----
 function show(el, type, text, html){
@@ -121,9 +107,11 @@ function show(el, type, text, html){
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 async function copyText(text, btn){
+  if(!btn.dataset.label) btn.dataset.label = btn.textContent;
+  const label = btn.dataset.label;
   try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
   catch(e){ btn.textContent = 'Long-press to copy'; }
-  setTimeout(() => { btn.textContent = 'Copy link'; }, 1800);
+  setTimeout(() => { btn.textContent = label; }, 1800);
 }
 
 // ---- modal open / close ----
@@ -171,17 +159,9 @@ function validate(){
 }
 $('json').addEventListener('input', validate);
 
-$('paste').onclick = async () => {
-  try{
-    const t = await navigator.clipboard.readText();
-    if(!t){ show($('check'), 'info', 'Clipboard is empty. Copy the JSON first.'); return; }
-    $('json').value = t;
-    validate();
-  }catch(e){
-    show($('check'), 'info', 'Your phone blocked quick paste. Long-press inside the box and choose Paste.');
-  }
-};
-$('clear').onclick = () => { $('json').value = ''; validate(); };
+$('json').addEventListener('paste', () => {
+  setTimeout(() => { validate(); show($('msg'), 'ok', 'Pasted ✓'); }, 0);
+});
 
 // ---- save ----
 $('save').onclick = async () => {
