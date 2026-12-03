@@ -1,0 +1,126 @@
+{
+  "id": "epilepsy",
+  "title": "Epilepsy",
+  "questions": [
+    {
+      "q": "A 27-year-old woman with epilepsy is planning pregnancy. What dose of folic acid should she be advised to take?",
+      "o": [
+        "400 micrograms daily",
+        "1 mg daily",
+        "5 mg daily",
+        "10 mg daily"
+      ],
+      "a": 2,
+      "e": "Women with epilepsy should take folic acid 5 mg daily from at least 3 months before conception until the end of the first trimester.",
+      "s": "RCOG Green-top Guideline No. 68, Section 5.3"
+    },
+    {
+      "q": "Which antiepileptic drug is associated with the highest risk of major congenital malformations?",
+      "o": [
+        "Lamotrigine",
+        "Carbamazepine",
+        "Levetiracetam",
+        "Sodium valproate"
+      ],
+      "a": 3,
+      "e": "Sodium valproate is associated with the highest risk of major congenital malformations.",
+      "s": "RCOG Green-top Guideline No. 68, Section 5.1"
+    },
+    {
+      "q": "A woman taking sodium valproate presents at 6 weeks of pregnancy with an unplanned pregnancy. What is the most appropriate advice?",
+      "o": [
+        "Stop sodium valproate immediately",
+        "Continue treatment without specialist review",
+        "Arrange urgent discussion with an epilepsy specialist and avoid abrupt discontinuation",
+        "Replace sodium valproate immediately with lamotrigine"
+      ],
+      "a": 2,
+      "e": "AED treatment should never be stopped or changed abruptly without specialist discussion.",
+      "s": "RCOG Green-top Guideline No. 68, Section 6.1"
+    },
+    {
+      "q": "What proportion of women with epilepsy are expected not to experience seizure deterioration during pregnancy?",
+      "o": [
+        "One-third",
+        "One-half",
+        "Two-thirds",
+        "Almost all women"
+      ],
+      "a": 2,
+      "e": "Approximately two-thirds of women with epilepsy do not experience seizure deterioration during pregnancy.",
+      "s": "RCOG Green-top Guideline No. 68, Section 5.4"
+    },
+    {
+      "q": "A pregnant woman with epilepsy presents at 32 weeks with a generalised tonic-clonic seizure. There is no clear evidence that the seizure is epileptic rather than eclamptic. What is the immediate management?",
+      "o": [
+        "Administer intravenous diazepam only",
+        "Administer magnesium sulfate until a definitive diagnosis is established",
+        "Perform an emergency caesarean section",
+        "Arrange an urgent EEG before treatment"
+      ],
+      "a": 1,
+      "e": "When the diagnosis is uncertain between epilepsy and eclampsia, magnesium sulfate should be administered.",
+      "s": "RCOG Green-top Guideline No. 68, Section 4.3"
+    },
+    {
+      "q": "A woman with epilepsy taking antiepileptic medication attends routine antenatal care. What is the recommended approach to monitoring fetal growth?",
+      "o": [
+        "No additional ultrasound is required",
+        "Routine cardiotocography from 28 weeks",
+        "Serial fetal growth scans from 28 weeks",
+        "Weekly biophysical profile from 32 weeks"
+      ],
+      "a": 2,
+      "e": "Serial fetal growth scans should be offered from 28 weeks in women with epilepsy exposed to AEDs.",
+      "s": "RCOG Green-top Guideline No. 68, Section 6.7"
+    },
+    {
+      "q": "A woman with epilepsy taking carbamazepine is admitted in established labour. She is unable to tolerate oral medication. What is the most appropriate management?",
+      "o": [
+        "Withhold antiepileptic medication until delivery",
+        "Administer a parenteral alternative",
+        "Double the next oral dose after delivery",
+        "Administer prophylactic magnesium sulfate"
+      ],
+      "a": 1,
+      "e": "Antiepileptic medication should be continued throughout labour, with a parenteral alternative if oral medication cannot be tolerated.",
+      "s": "RCOG Green-top Guideline No. 68, Section 7.1"
+    },
+    {
+      "q": "A woman with epilepsy develops a generalised tonic-clonic seizure during labour. Which medication group is recommended to terminate the seizure?",
+      "o": [
+        "Antipsychotics",
+        "Antihistamines",
+        "Benzodiazepines",
+        "Opioid analgesics"
+      ],
+      "a": 2,
+      "e": "Benzodiazepines are the drugs of choice for terminating epileptic seizures in labour.",
+      "s": "RCOG Green-top Guideline No. 68, Section 7.2"
+    },
+    {
+      "q": "A woman with epilepsy had her lamotrigine dose increased during pregnancy. When should the dose be reviewed following delivery?",
+      "o": [
+        "Within 24 hours",
+        "Within 3 days",
+        "Within 10 days",
+        "At the 6-week postnatal visit"
+      ],
+      "a": 2,
+      "e": "An increased AED dose during pregnancy should be reviewed within 10 days after delivery to prevent maternal toxicity.",
+      "s": "RCOG Green-top Guideline No. 68, Section 8.2"
+    },
+    {
+      "q": "A breastfeeding woman with epilepsy is taking levetiracetam. What is the recommended advice regarding breastfeeding?",
+      "o": [
+        "Breastfeeding is absolutely contraindicated",
+        "Breastfeeding should be encouraged",
+        "Breastfeeding should be delayed for 6 weeks",
+        "Breastfeeding is permitted only after stopping AEDs"
+      ],
+      "a": 1,
+      "e": "Women taking AEDs during pregnancy should be encouraged to breastfeed.",
+      "s": "RCOG Green-top Guideline No. 68, Section 8.3"
+    }
+  ]
+}
