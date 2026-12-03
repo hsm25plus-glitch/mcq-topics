@@ -123,9 +123,17 @@ function closeForm(){
 $('cancel').onclick = closeForm;
 
 // ---- validation ----
+function cleanJsonText(raw){
+  // ChatGPT often adds curly quotes, code fences or extra words around the list. Fix those automatically.
+  let t = raw.replace(/[“”„‟″‶]/g, '"').replace(/[‘’′]/g, "'");
+  t = t.replace(/```(json)?/gi, '');
+  const s = t.indexOf('['), e = t.lastIndexOf(']');
+  if(s > -1 && e > s) t = t.slice(s, e + 1);
+  return t;
+}
 function parseQuestions(){
   let data;
-  try{ data = JSON.parse($('json').value); }
+  try{ data = JSON.parse(cleanJsonText($('json').value)); }
   catch(e){ return {error: 'Not valid JSON. Check that you pasted the whole list, from [ to ].'}; }
   if(!Array.isArray(data) || !data.length) return {error: 'The list is empty. It must start with [ and contain questions.'};
   for(let i = 0; i < data.length; i++){
