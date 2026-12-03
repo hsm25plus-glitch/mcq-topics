@@ -25,7 +25,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .btn.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
 .btn.small{padding:8px 12px;font-size:13px}
 .btn:disabled{background:var(--line);color:var(--muted);border-color:var(--line);cursor:not-allowed}
-.jsonrow .btn{flex:0 0 auto;padding:0 18px}
+.jsonrow .btn{flex:0 0 auto;padding:0 16px}
 .seg{display:flex;width:100%}
 .seg .btn{flex:1;border-radius:0;padding:10px 4px;font-size:13px;white-space:nowrap}
 .seg .btn:first-child{border-radius:10px 0 0 10px}
@@ -64,6 +64,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <label>Questions (JSON)</label>
     <div class="jsonrow">
       <textarea id="json" placeholder="Paste here"></textarea>
+      <button class="btn ghost" id="clear">Clear</button>
       <button class="btn" id="save" disabled>Save</button>
     </div>
     <div class="status" id="check"></div>
@@ -121,6 +122,7 @@ function closeForm(){
   validate();
 }
 $('cancel').onclick = closeForm;
+$('clear').onclick = () => { $('json').value = ''; validate(); clearStatus($('msg')); $('json').focus(); };
 
 // ---- validation ----
 function cleanJsonText(raw){
@@ -134,7 +136,7 @@ function cleanJsonText(raw){
 function parseQuestions(){
   let data;
   try{ data = JSON.parse(cleanJsonText($('json').value)); }
-  catch(e){ return {error: 'Not valid JSON. Check that you pasted the whole list, from [ to ].'}; }
+  catch(e){ return {error: 'Not valid JSON (' + e.message + '). Send this message to me so I can find the exact spot.'}; }
   if(!Array.isArray(data) || !data.length) return {error: 'The list is empty. It must start with [ and contain questions.'};
   for(let i = 0; i < data.length; i++){
     const x = data[i];
