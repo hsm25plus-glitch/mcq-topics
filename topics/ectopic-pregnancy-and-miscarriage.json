@@ -1,0 +1,136 @@
+{
+  "id": "ectopic-pregnancy-and-miscarriage",
+  "title": "Ectopic pregnancy and miscarriage",
+  "questions": [
+    {
+      "q": "A woman presents at 6 weeks of pregnancy with vaginal bleeding and a previous miscarriage. Transvaginal ultrasound confirms an intrauterine pregnancy. What is the recommended management?",
+      "o": [
+        "Oral progesterone 200 mg twice daily",
+        "Vaginal micronised progesterone 400 mg twice daily",
+        "Vaginal progesterone 200 mg once daily",
+        "Expectant management only",
+        "Intramuscular progesterone 100 mg daily"
+      ],
+      "a": 1,
+      "e": "NICE recommends vaginal micronised progesterone 400 mg twice daily for women with scan-confirmed intrauterine pregnancy, vaginal bleeding and a previous miscarriage.",
+      "s": "NICE NG126, Section 1.9.2"
+    },
+    {
+      "q": "A woman with threatened miscarriage is started on vaginal micronised progesterone. A fetal heartbeat is subsequently confirmed. Until when should treatment continue?",
+      "o": [
+        "10 completed weeks",
+        "12 completed weeks",
+        "14 completed weeks",
+        "16 completed weeks",
+        "20 completed weeks"
+      ],
+      "a": 3,
+      "e": "If a fetal heartbeat is confirmed, continue vaginal micronised progesterone 400 mg twice daily until 16 completed weeks of pregnancy.",
+      "s": "NICE NG126, Section 1.9.3"
+    },
+    {
+      "q": "A woman presents with an intrauterine pregnancy of uncertain viability. Transvaginal ultrasound shows a crown rump length of 6 mm with no visible fetal heartbeat. What is the next appropriate step?",
+      "o": [
+        "Diagnose missed miscarriage immediately",
+        "Repeat the scan after 48 hours",
+        "Repeat transvaginal ultrasound after a minimum of 7 days",
+        "Perform immediate surgical evacuation",
+        "Measure serum progesterone after 24 hours"
+      ],
+      "a": 2,
+      "e": "If the crown rump length is less than 7 mm without a visible heartbeat, repeat transvaginal ultrasound after a minimum of 7 days before diagnosing miscarriage.",
+      "s": "NICE NG126, Section 1.6.3"
+    },
+    {
+      "q": "A woman has a pregnancy of unknown location. Her serum hCG increases by 70% after 48 hours. What is the most appropriate next step?",
+      "o": [
+        "Diagnose a viable intrauterine pregnancy",
+        "Administer methotrexate immediately",
+        "Repeat hCG after 7 days without scanning",
+        "Offer transvaginal ultrasound in 7 to 14 days",
+        "Perform immediate laparoscopy"
+      ],
+      "a": 3,
+      "e": "An hCG increase greater than 63% after 48 hours suggests a developing intrauterine pregnancy, but ectopic pregnancy cannot be excluded; offer transvaginal ultrasound in 7 to 14 days.",
+      "s": "NICE NG126, Section 1.8.7"
+    },
+    {
+      "q": "A woman with a confirmed missed miscarriage chooses medical management. Which treatment regimen is recommended by NICE?",
+      "o": [
+        "800 micrograms misoprostol followed by 200 mg mifepristone after 48 hours",
+        "200 mg oral mifepristone followed 48 hours later by 800 micrograms misoprostol",
+        "600 micrograms misoprostol alone followed by mifepristone",
+        "400 micrograms vaginal misoprostol daily for 3 days",
+        "200 mg mifepristone alone"
+      ],
+      "a": 1,
+      "e": "Medical management of missed miscarriage consists of 200 mg oral mifepristone followed 48 hours later by 800 micrograms misoprostol unless the gestational sac has already passed.",
+      "s": "NICE NG126, Section 1.11.1"
+    },
+    {
+      "q": "A woman is diagnosed with incomplete miscarriage and chooses medical management. Which medication regimen is recommended?",
+      "o": [
+        "200 mg oral mifepristone alone",
+        "800 micrograms misoprostol followed by mifepristone",
+        "600 micrograms misoprostol as a single dose",
+        "400 micrograms misoprostol twice daily for 3 days",
+        "Methotrexate 50 mg intramuscularly"
+      ],
+      "a": 2,
+      "e": "Incomplete miscarriage is managed medically with a single dose of misoprostol 600 micrograms by vaginal, oral or sublingual administration; 800 micrograms is an alternative.",
+      "s": "NICE NG126, Section 1.11.3"
+    },
+    {
+      "q": "A clinically stable woman has a tubal ectopic pregnancy measuring 28 mm, no visible fetal heartbeat and serum hCG of 850 IU/L. She is pain free and can attend follow-up. What management should be offered?",
+      "o": [
+        "Immediate laparoscopic salpingectomy",
+        "Systemic methotrexate as the only option",
+        "Expectant management",
+        "Emergency laparotomy",
+        "Ultrasound-guided aspiration"
+      ],
+      "a": 2,
+      "e": "Expectant management should be offered as an option when the woman is clinically stable and pain free, the ectopic pregnancy is smaller than 35 mm without a heartbeat, hCG is 1000 IU/L or less and follow-up is possible.",
+      "s": "NICE NG126, Section 1.14.1"
+    },
+    {
+      "q": "A woman with an unruptured tubal ectopic pregnancy has no significant pain. The adnexal mass measures 25 mm, there is no visible fetal heartbeat and serum hCG is 1200 IU/L. An intrauterine pregnancy has been excluded and she can attend follow-up. Which treatment should be offered?",
+      "o": [
+        "Systemic methotrexate",
+        "Immediate laparoscopic salpingectomy",
+        "Expectant management only",
+        "Mifepristone and misoprostol",
+        "Emergency laparotomy"
+      ],
+      "a": 0,
+      "e": "Methotrexate should be offered when there is no significant pain, the ectopic pregnancy is unruptured and smaller than 35 mm without a heartbeat, hCG is below 1500 IU/L, intrauterine pregnancy is excluded and follow-up is possible.",
+      "s": "NICE NG126, Section 1.15.1"
+    },
+    {
+      "q": "Which of the following is an indication for first-line surgical management of tubal ectopic pregnancy?",
+      "o": [
+        "Adnexal mass measuring 20 mm without a heartbeat",
+        "Serum hCG of 900 IU/L",
+        "Absence of abdominal pain",
+        "Adnexal mass measuring 35 mm or larger",
+        "Ability to attend follow-up appointments"
+      ],
+      "a": 3,
+      "e": "First-line surgery is recommended for an ectopic pregnancy with significant pain, an adnexal mass of 35 mm or larger, a visible fetal heartbeat, serum hCG of 5000 IU/L or more, or inability to return for follow-up.",
+      "s": "NICE NG126, Section 1.15.2"
+    },
+    {
+      "q": "A woman undergoes laparoscopic salpingotomy for tubal ectopic pregnancy. What follow-up is recommended?",
+      "o": [
+        "Urine pregnancy test after 3 weeks only",
+        "Serum hCG measurement after 48 hours only",
+        "No follow-up is necessary if the operation is uncomplicated",
+        "Weekly pelvic ultrasound for 6 months",
+        "Serum hCG measurement at 7 days after surgery and weekly until negative"
+      ],
+      "a": 4,
+      "e": "After salpingotomy, measure serum hCG at 7 days after surgery and then weekly until a negative result is obtained because persistent trophoblastic tissue may remain.",
+      "s": "NICE NG126, Section 1.17"
+    }
+  ]
+}
