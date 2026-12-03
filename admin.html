@@ -49,10 +49,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
 <header><h1>MCQ Topics</h1></header>
 
 <main>
-  <button class="btn block" id="toggleNew">+ New topic</button>
   <div class="status" id="global"></div>
 
-  <section class="card" id="form" hidden>
+  <section class="card" id="form">
     <div class="formhead" id="ftitle">New topic</div>
     <label>Title</label>
     <input id="ttl" placeholder="e.g. Pre-eclampsia">
@@ -63,7 +62,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
     </div>
     <div class="status" id="check"></div>
     <div class="status" id="msg"></div>
-    <div class="seg" style="margin-top:12px"><button class="btn ghost" id="cancel">Cancel</button></div>
+    <div class="seg" id="cancelRow" style="margin-top:12px" hidden><button class="btn ghost" id="cancel">Cancel edit</button></div>
   </section>
 
   <section class="card">
@@ -97,25 +96,26 @@ async function copyText(text, btn){
   setTimeout(() => { btn.textContent = label; }, 1800);
 }
 
-// ---- form open / close (same screen, no overlay) ----
+// ---- form: always visible. Edit fills it; Cancel edit clears it ----
 function openForm(prefill){
-  editingId = prefill ? prefill.id : null;
-  $('ftitle').textContent = prefill ? 'Edit: ' + prefill.id : 'New topic';
-  $('ttl').value = prefill ? (prefill.title || '') : '';
-  $('json').value = prefill ? JSON.stringify(prefill.questions, null, 2) : '';
-  $('form').hidden = false;
-  $('toggleNew').textContent = '✕ Close form';
+  editingId = prefill.id;
+  $('ftitle').textContent = 'Editing: ' + prefill.id;
+  $('ttl').value = prefill.title || '';
+  $('json').value = JSON.stringify(prefill.questions, null, 2);
+  $('cancelRow').hidden = false;
   clearStatus($('msg'));
   validate();
-  if(!prefill) $('ttl').focus();
-  $('form').scrollIntoView({behavior:'smooth', block:'start'});
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 function closeForm(){
-  $('form').hidden = true;
   editingId = null;
-  $('toggleNew').textContent = '+ New topic';
+  $('ftitle').textContent = 'New topic';
+  $('ttl').value = '';
+  $('json').value = '';
+  $('cancelRow').hidden = true;
+  clearStatus($('msg'));
+  validate();
 }
-$('toggleNew').onclick = () => { $('form').hidden ? openForm(null) : closeForm(); };
 $('cancel').onclick = closeForm;
 
 // ---- validation ----
