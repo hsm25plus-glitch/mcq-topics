@@ -7,83 +7,54 @@
 <style>
 :root{--blue:#1565c0;--blue-dark:#0d47a1;--blue-soft:#e3f2fd;--line:#d6e4f5;--text:#1a2332;--muted:#5b6b7f;--ok:#2e7d32;--ok-bg:#e8f5e9;--bad:#c2185b;--bad-bg:#fce4ec}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text)}
-header{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+[hidden]{display:none!important}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--blue);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px))}
 header h1{margin:0;font-size:18px}
-main{max-width:640px;margin:0 auto;padding:14px}
-.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#fff}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:#fff}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+label:first-child{margin-top:0}
 input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--text)}
 input:focus,textarea:focus{outline:none;border-color:var(--blue)}
-input[readonly]{background:#f3f7fc;color:var(--muted)}
-textarea{height:65vh;min-height:360px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr}
-.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.btn{flex:1;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.jsonrow{display:flex;gap:8px;align-items:stretch}
+.jsonrow textarea{flex:1;height:52px;min-height:0;resize:none;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer;text-align:center;font-size:15px}
+.btn.block{display:block;width:100%}
 .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
 .btn.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
-.btn.small{flex:0 0 auto;padding:8px 12px;font-size:13px}
-.btn.light{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);flex:0 0 auto;padding:8px 12px;font-size:13px}
+.btn.small{padding:8px 12px;font-size:13px}
 .btn:disabled{background:var(--line);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.jsonrow .btn{flex:0 0 auto;padding:0 18px}
+.seg{display:flex;width:100%}
+.seg .btn{flex:1;border-radius:0;padding:10px 4px;font-size:13px;white-space:nowrap}
+.seg .btn:first-child{border-radius:10px 0 0 10px}
+.seg .btn:last-child{border-radius:0 10px 10px 0}
+.seg .btn+.btn{border-left:0}
 .status{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none;word-break:break-all}
 .status.show{display:block}
 .status.ok{background:var(--ok-bg);color:var(--ok)}
 .status.err{background:var(--bad-bg);color:var(--bad)}
 .status.info{background:var(--blue-soft);color:var(--blue-dark)}
-.topic{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.topic{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
 .topic b{display:block;font-size:15px}
-.topic small{color:var(--muted)}
-.topic .row{margin-top:10px}
+.topic small{display:block;color:var(--muted);font-size:12px;margin:2px 0 10px;word-break:break-all}
 .empty{color:var(--muted);font-size:14px;text-align:center;padding:20px 0}
-.pw-row{display:flex;gap:8px;align-items:center}
-.pw-row input{flex:1}
-.pw-row .btn{flex:0 0 auto;padding:10px 12px;font-size:13px}
+.formhead{font-weight:700;color:var(--blue-dark);margin-bottom:4px}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
-/* full-screen modal: nothing of the page behind it */
-#modal{position:fixed;inset:0;background:#fff;z-index:50;display:none;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
-#modal.open{display:block}
-#modal .mhead{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0}
-#modal .mhead h2{margin:0;font-size:18px}
-#modal .mbody{max-width:640px;margin:0 auto;padding:14px}
-.topic{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px}
-.tinfo{flex:1;min-width:0}
-.tinfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tinfo small{font-size:11px;color:var(--muted)}
-.tbtns{display:flex;gap:4px;flex:0 0 auto}
-.tbtns .btn{padding:6px 8px;font-size:12px;border-radius:8px}
-.jsonrow{display:flex;gap:8px;align-items:stretch}
-.jsonrow textarea{flex:1;height:52px;min-height:0;resize:none;padding:10px}
-.jsonrow .btn{flex:0 0 auto;padding:0 18px}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>MCQ Topics</h1>
-  <button class="btn light" id="openNew">+ New topic</button>
-</header>
+<header><h1>MCQ Topics</h1></header>
 
 <main>
-  <div class="card">
-    <label>Admin password</label>
-    <div class="pw-row">
-      <input id="pw" type="password" placeholder="Enter once" autocomplete="current-password">
-    </div>
-    <div class="hint">Needed to save or delete.</div>
-  </div>
+  <button class="btn block" id="toggleNew">+ New topic</button>
+  <div class="status" id="global"></div>
 
-  <div id="list"><p class="empty">Loading…</p></div>
-</main>
-
-<!-- New / Edit topic window -->
-<div id="modal" role="dialog" aria-modal="true">
-  <div class="mhead">
-    <h2 id="mtitle">New topic</h2>
-    <button class="btn light" id="close">✕ Close</button>
-  </div>
-  <div class="mbody">
-    <label>Topic id (lowercase, dashes, no spaces)</label>
-    <input id="tid" placeholder="e.g. preeclampsia-mgso4">
-    <label>Topic title</label>
+  <section class="card" id="form" hidden>
+    <div class="formhead" id="ftitle">New topic</div>
+    <label>Title</label>
     <input id="ttl" placeholder="e.g. Pre-eclampsia">
     <label>Questions (JSON)</label>
     <div class="jsonrow">
@@ -92,20 +63,32 @@ textarea{height:65vh;min-height:360px;font-family:ui-monospace,Menlo,monospace;f
     </div>
     <div class="status" id="check"></div>
     <div class="status" id="msg"></div>
-  </div>
-</div>
+    <div class="seg" style="margin-top:12px"><button class="btn ghost" id="cancel">Cancel</button></div>
+  </section>
+
+  <section class="card">
+    <label>Admin password</label>
+    <input id="pw" type="password" placeholder="Enter password" autocomplete="current-password">
+    <div class="hint">Needed to save or delete.</div>
+  </section>
+
+  <div id="list"><p class="empty">Loading…</p></div>
+</main>
 
 <script>
 const $ = id => document.getElementById(id);
 const BASE = location.origin;
-let editing = false;
+let editingId = null;
+let knownIds = new Set();
 
 // ---- helpers ----
-function show(el, type, text, html){
+function setStatus(el, type, text, html){
   el.className = 'status show ' + type;
   if(html) el.innerHTML = html; else el.textContent = text;
 }
+function clearStatus(el){ el.className = 'status'; el.textContent = ''; }
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function slugify(t){ return t.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
 async function copyText(text, btn){
   if(!btn.dataset.label) btn.dataset.label = btn.textContent;
   const label = btn.dataset.label;
@@ -114,26 +97,26 @@ async function copyText(text, btn){
   setTimeout(() => { btn.textContent = label; }, 1800);
 }
 
-// ---- modal open / close ----
-function openModal(prefill){
-  editing = !!prefill;
-  $('mtitle').textContent = editing ? 'Edit topic' : 'New topic';
-  $('tid').value = prefill ? prefill.id : '';
-  $('tid').readOnly = editing;
+// ---- form open / close (same screen, no overlay) ----
+function openForm(prefill){
+  editingId = prefill ? prefill.id : null;
+  $('ftitle').textContent = prefill ? 'Edit: ' + prefill.id : 'New topic';
   $('ttl').value = prefill ? (prefill.title || '') : '';
   $('json').value = prefill ? JSON.stringify(prefill.questions, null, 2) : '';
-  $('msg').className = 'status';
-  $('modal').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  $('form').hidden = false;
+  $('toggleNew').textContent = '✕ Close form';
+  clearStatus($('msg'));
   validate();
-  if(!editing) $('tid').focus();
+  if(!prefill) $('ttl').focus();
+  $('form').scrollIntoView({behavior:'smooth', block:'start'});
 }
-function closeModal(){
-  $('modal').classList.remove('open');
-  document.body.style.overflow = '';
+function closeForm(){
+  $('form').hidden = true;
+  editingId = null;
+  $('toggleNew').textContent = '+ New topic';
 }
-$('openNew').onclick = () => openModal(null);
-$('close').onclick = () => { closeModal(); loadList(); };
+$('toggleNew').onclick = () => { $('form').hidden ? openForm(null) : closeForm(); };
+$('cancel').onclick = closeForm;
 
 // ---- validation ----
 function parseQuestions(){
@@ -150,42 +133,47 @@ function parseQuestions(){
   return {data};
 }
 function validate(){
-  if(!$('json').value.trim()){ $('check').className = 'status'; $('save').disabled = true; return null; }
+  if(!$('json').value.trim()){ clearStatus($('check')); $('save').disabled = true; return null; }
   const r = parseQuestions();
-  if(r.error){ show($('check'), 'err', r.error); $('save').disabled = true; return null; }
-  show($('check'), 'ok', `✓ ${r.data.length} questions ready`);
+  if(r.error){ setStatus($('check'), 'err', r.error); $('save').disabled = true; return null; }
+  setStatus($('check'), 'ok', `✓ ${r.data.length} questions ready`);
   $('save').disabled = false;
   return r.data;
 }
 $('json').addEventListener('input', validate);
-
 $('json').addEventListener('paste', () => {
-  setTimeout(() => { validate(); show($('msg'), 'ok', 'Pasted ✓'); }, 0);
+  setTimeout(() => {
+    const d = validate();
+    if(d) setStatus($('check'), 'ok', `Pasted ✓ · ${d.length} questions ready`);
+  }, 0);
 });
 
 // ---- save ----
 $('save').onclick = async () => {
   const questions = validate();
   if(!questions) return;
-  const id = $('tid').value.trim().toLowerCase();
   const title = $('ttl').value.trim();
   const pw = $('pw').value;
-  if(!pw){ show($('msg'), 'err', 'Enter the admin password on the main screen first.'); return; }
-  if(!/^[a-z0-9-]{2,60}$/.test(id)){ show($('msg'), 'err', 'Topic id: use lowercase letters, numbers and dashes only.'); return; }
-  if(!title){ show($('msg'), 'err', 'Write a topic title.'); return; }
+  if(!title){ setStatus($('msg'), 'err', 'Write a title first.'); return; }
+  const id = editingId || slugify(title);
+  if(!/^[a-z0-9-]{2,60}$/.test(id)){ setStatus($('msg'), 'err', 'The title must contain English letters or numbers.'); return; }
+  if(!editingId && knownIds.has(id)){ setStatus($('msg'), 'err', 'A topic with this title already exists. Press Edit on it, or change the title.'); return; }
+  if(!pw){ setStatus($('msg'), 'err', 'Enter the admin password (above the list) first.'); return; }
 
   $('save').disabled = true;
-  show($('msg'), 'info', 'Saving…');
+  setStatus($('msg'), 'info', 'Saving…');
   try{
     const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pw, id, title, questions})});
     const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     const link = `${BASE}/#${id}`;
-    show($('msg'), 'ok', '', `✓ Saved.<br><br><b>Student link:</b><br>${link}<br><br><button class="btn small" id="cp">Copy link</button> <button class="btn ghost small" id="done">Done</button>`);
+    knownIds.add(id);
+    closeForm();
+    setStatus($('global'), 'ok', '', `✓ Saved · <b>Student link:</b><br>${link}<br><button class="btn small" id="cp">Copy link</button>`);
     $('cp').onclick = () => copyText(link, $('cp'));
-    $('done').onclick = () => { closeModal(); loadList(); };
+    loadList();
   }catch(e){
-    show($('msg'), 'err', 'Not saved: ' + e.message);
+    setStatus($('msg'), 'err', 'Not saved: ' + e.message);
   }finally{
     $('save').disabled = !validate();
   }
@@ -197,18 +185,17 @@ async function loadList(){
   try{
     const r = await fetch('/topics.json', {cache:'no-store'});
     const list = await r.json();
+    knownIds = new Set(list.map(t => t.id));
     if(!list.length){ box.innerHTML = '<p class="empty">No topics yet. Press "+ New topic" to add one.</p>'; return; }
     box.innerHTML = list.map(t => `
       <div class="topic" data-id="${escapeHtml(t.id)}">
-        <div class="tinfo">
-          <b>${escapeHtml(t.title)}</b>
-          <small>${t.count} questions · ${escapeHtml(t.id)}</small>
-        </div>
-        <div class="tbtns">
-          <button class="btn ghost small" data-act="open">Open</button>
-          <button class="btn ghost small" data-act="copy">Copy</button>
-          <button class="btn ghost small" data-act="edit">Edit</button>
-          <button class="btn danger small" data-act="del">Del</button>
+        <b>${escapeHtml(t.title)}</b>
+        <small>${t.count} questions · ${escapeHtml(t.id)}</small>
+        <div class="seg">
+          <button class="btn ghost" data-act="open">Open</button>
+          <button class="btn ghost" data-act="copy">Copy link</button>
+          <button class="btn ghost" data-act="edit">Edit</button>
+          <button class="btn danger" data-act="del">Delete</button>
         </div>
       </div>`).join('');
   }catch(e){
@@ -229,24 +216,25 @@ $('list').addEventListener('click', async (e) => {
     try{
       const r = await fetch(`/topics/${encodeURIComponent(id)}.json`, {cache:'no-store'});
       const d = await r.json();
-      openModal({id, title: d.title, questions: d.questions});
+      openForm({id, title: d.title, questions: d.questions});
     }catch(err){
-      alert('Could not load this topic.');
+      setStatus($('global'), 'err', 'Could not load this topic.');
     }
   }
 
   if(act === 'del'){
     if(!confirm(`Delete "${id}"? This cannot be undone.`)) return;
     const pw = $('pw').value;
-    if(!pw){ alert('Enter the admin password at the top first, then delete again.'); return; }
+    if(!pw){ setStatus($('global'), 'err', 'Enter the admin password (above the list) first, then press Delete again.'); return; }
     btn.disabled = true;
     try{
       const r = await fetch('/api/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pw, id})});
       const j = await r.json().catch(() => ({}));
       if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      setStatus($('global'), 'ok', `✓ Deleted "${id}"`);
       loadList();
     }catch(err){
-      alert('Not deleted: ' + err.message);
+      setStatus($('global'), 'err', 'Not deleted: ' + err.message);
       btn.disabled = false;
     }
   }
