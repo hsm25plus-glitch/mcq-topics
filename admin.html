@@ -126,9 +126,11 @@ $('clear').onclick = () => { $('json').value = ''; validate(); clearStatus($('ms
 
 // ---- validation ----
 function cleanJsonText(raw){
-  // ChatGPT often adds curly quotes, code fences or extra words around the list. Fix those automatically.
-  let t = raw.replace(/[“”„‟″‶]/g, '"').replace(/[‘’′]/g, "'");
+  // Repairs the usual mistakes from ChatGPT / Gemini / Claude so the text is accepted as-is.
+  let t = raw.replace(/[\u201C\u201D\u201E\u201F\u2033\u2036]/g, '"').replace(/[\u2018\u2019\u2032]/g, "'");
   t = t.replace(/```(json)?/gi, '');
+  t = t.replace(/\\([\[\]])/g, '$1');                                   // \[ and \] -> [ and ]
+  t = t.replace(/"o":\s*(?!\[)([\s\S]*?)(?=,\s*"a":)/g, (m, g) => '"o": [' + g + ']'); // options without [ ]
   const s = t.indexOf('['), e = t.lastIndexOf(']');
   if(s > -1 && e > s) t = t.slice(s, e + 1);
   return t;
