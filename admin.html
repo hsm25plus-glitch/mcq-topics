@@ -185,9 +185,9 @@ $('save').onclick = async () => {
     const link = `${BASE}/#${id}`;
     knownIds.add(id);
     closeForm();
+    waitForList(() => knownIds.has(id));
     setStatus($('global'), 'ok', '', `✓ Saved · <b>Student link:</b><br>${link}<br><button class="btn small" id="cp">Copy link</button>`);
     $('cp').onclick = () => copyText(link, $('cp'));
-    loadList();
   }catch(e){
     setStatus($('msg'), 'err', 'Not saved: ' + e.message);
   }finally{
@@ -196,6 +196,15 @@ $('save').onclick = async () => {
 };
 
 // ---- topic list ----
+async function waitForList(check){
+  // after Save/Delete the site redeploys (about a minute), so keep re-reading the list until it shows the change
+  for(let i = 0; i < 16; i++){
+    await loadList();
+    if(check()) return true;
+    await new Promise(r => setTimeout(r, 5000));
+  }
+  return false;
+}
 async function loadList(){
   const box = $('list');
   try{
@@ -248,7 +257,8 @@ $('list').addEventListener('click', async (e) => {
       const j = await r.json().catch(() => ({}));
       if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
       setStatus($('global'), 'ok', `✓ Deleted "${id}"`);
-      loadList();
+      knownIds.delete(id);
+      waitForList(() => !knownIds.has(id));
     }catch(err){
       setStatus($('global'), 'err', 'Not deleted: ' + err.message);
       btn.disabled = false;
